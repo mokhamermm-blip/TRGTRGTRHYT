@@ -1,0 +1,169 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>لعبة كرة القدم</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:#2b8a3e;
+font-family:Arial;
+}
+
+#score{
+position:absolute;
+top:20px;
+left:20px;
+color:white;
+font-size:30px;
+}
+
+#shoot{
+position:absolute;
+bottom:40px;
+right:40px;
+width:100px;
+height:100px;
+border-radius:50%;
+background:red;
+color:white;
+font-size:20px;
+border:none;
+}
+
+#controls{
+position:absolute;
+bottom:40px;
+left:40px;
+display:grid;
+grid-template-columns:70px 70px 70px;
+gap:10px;
+}
+
+button{
+width:70px;
+height:70px;
+font-size:20px;
+border:none;
+border-radius:10px;
+background:#0099ff;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="score">Goals: 0</div>
+
+<div id="controls">
+<div></div>
+<button id="up">↑</button>
+<div></div>
+
+<button id="left">←</button>
+<button id="down">↓</button>
+<button id="right">→</button>
+</div>
+
+<button id="shoot">SHOOT</button>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+<script>
+
+let scene=new THREE.Scene()
+
+let camera=new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+)
+
+let renderer=new THREE.WebGLRenderer()
+renderer.setSize(window.innerWidth,window.innerHeight)
+document.body.appendChild(renderer.domElement)
+
+let light=new THREE.DirectionalLight(0xffffff,1)
+light.position.set(5,10,5)
+scene.add(light)
+
+let groundGeo=new THREE.BoxGeometry(40,1,40)
+let groundMat=new THREE.MeshStandardMaterial({color:0x2ecc71})
+let ground=new THREE.Mesh(groundGeo,groundMat)
+scene.add(ground)
+
+let goalGeo=new THREE.BoxGeometry(6,3,1)
+let goalMat=new THREE.MeshStandardMaterial({color:0xffffff})
+let goal=new THREE.Mesh(goalGeo,goalMat)
+goal.position.set(0,1.5,-15)
+scene.add(goal)
+
+let ballGeo=new THREE.SphereGeometry(1,32,32)
+let ballMat=new THREE.MeshStandardMaterial({color:0xffffff})
+let ball=new THREE.Mesh(ballGeo,ballMat)
+ball.position.y=1
+scene.add(ball)
+
+camera.position.set(0,8,10)
+camera.lookAt(ball.position)
+
+let score=0
+let velocityZ=0
+
+let move={
+left:false,
+right:false,
+up:false,
+down:false
+}
+
+function animate(){
+
+requestAnimationFrame(animate)
+
+if(move.left) ball.position.x-=0.1
+if(move.right) ball.position.x+=0.1
+if(move.up) ball.position.z-=0.1
+if(move.down) ball.position.z+=0.1
+
+ball.position.z+=velocityZ
+velocityZ*=0.95
+
+if(ball.position.z<-14 &&
+ball.position.x>-3 &&
+ball.position.x<3){
+
+score++
+document.getElementById("score").innerHTML="Goals: "+score
+
+ball.position.set(0,1,5)
+velocityZ=0
+}
+
+renderer.render(scene,camera)
+}
+
+animate()
+
+function press(id,key){
+document.getElementById(id).ontouchstart=()=>move[key]=true
+document.getElementById(id).ontouchend=()=>move[key]=false
+}
+
+press("left","left")
+press("right","right")
+press("up","up")
+press("down","down")
+
+document.getElementById("shoot").onclick=()=>{
+velocityZ=-0.5
+}
+
+</script>
+
+</body>
+</HTML>
